@@ -1,6 +1,10 @@
 # Did the new homepage make self-service easier?
 
-A motor insurer replaced a long list of links on its customer account homepage with four task cards. Customers in the North saw the new homepage first. The South kept the original list. The product owner needs to decide whether to roll out the cards, change the design or revert to the list.
+A fictional motor insurer replaced 15 links on its customer account homepage with four task cards. Customers in the North saw the new homepage first. The South kept the original list.
+
+**I'd keep the pilot running but hold off on the wider rollout.** In the North, the median time to start a task fell from 32 to 28 seconds. That figure leaves out anyone who couldn't find their task. On mobile, visits reaching the claim upload screen fell from 160 to 123 per 1,000 homepage entries.
+
+![Compared with the South, the North gained 22.8 policy document downloads but lost 18.5 claim evidence uploads per 1,000 mobile homepage visits.](figures/tasks.png)
 
 ## What changed on the homepage?
 
@@ -17,15 +21,26 @@ The redesign gave four tasks a direct route from the top of the page. The other 
 | My vehicle, Vehicle details, Update annual mileage | Update my annual mileage |
 | My claims, Report an incident, Track a claim, Upload evidence | Upload evidence for a claim |
 
-On desktop the four cards fit in a two-by-two grid. On mobile they appeared in a single column in the order shown above. That made the document shortcut easy to spot, but a customer looking for the claims link might have to scroll. The event data shows whether someone reached the upload screen, not whether they saw the card.
+On desktop the four cards fit in a two-by-two grid. On mobile they appeared in a single column in the order shown above. A customer looking for the claims link might have to scroll. The event data shows whether someone reached the upload screen, not whether they saw the card.
 
-## How to compare the designs
+## Did more visits end with a completed task?
 
-Two clicks might be enough to download a policy document. They might also take someone to the wrong page and back. I'd start with the share of homepage visits that ended with a completed task.
+Two clicks might be enough to download a policy document. They might also take someone to the wrong page and back. I counted a visit as successful only when the service confirmed a completed task.
 
-The comparison covers eight weeks before and eight weeks after the release, excluding the deployment week. I compared the change in completion in the North with the change in the South, then looked at individual tasks, devices and the effort it took to get started.
+I compared eight weeks before and eight weeks after the September 2025 release, excluding the deployment week. The 232,607 homepage visits include those where nobody clicked anything. Visits starting directly on a form bypassed the homepage, so I analysed them separately.
 
-Visits that start directly on a form bypass the homepage. They don't belong in the main comparison, but they can help identify changes elsewhere in the portal.
+| Completion rate | Before | After | Change in percentage points |
+| --- | ---: | ---: | ---: |
+| North, new homepage | 41.90% | 42.14% | +0.23 |
+| South, original homepage | 42.48% | 41.18% | -1.30 |
+
+The difference between the changes was **+1.53 percentage points**, mostly because completion fell in the South. The comparison was +4.92 points on desktop and -0.24 points on mobile. Changes are calculated before rounding.
+
+In the North, about 68% of uploads started on mobile were completed, both before and after the release. The drop came earlier. I'd check demand for uploads and how customers find the form before changing the form itself. The regions weren't randomly assigned, so the comparison alone can't establish that the new layout caused the drop.
+
+## Explore the analysis
+
+- [Findings and rollout recommendation](docs/findings.md): the weekly comparison, the mobile claims journey and what I'd test next.
 
 - [Measurement rules](docs/measurement.md): eligible visits, event definitions and checks on the regional comparison.
 - [SQL investigation](analysis/redesign.sql): follow each visit from its first page to a confirmed completion and compare the two regions.

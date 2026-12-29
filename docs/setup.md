@@ -22,6 +22,14 @@ The [local runner](../analysis/run.py) reads `data/events.parquet` by default. P
 
 The [SQL notebook](../analysis/redesign.sql) produces six tables: an overview, weekly completion, regional comparisons, rates at a common device mix, task funnels and a sensitivity check that excludes one week at a time. The runner also calculates task and effort differences from those tables. Positive differences mean a larger increase or a smaller decline in the North. For time and clicks, a negative difference means less effort among visitors who started a task.
 
+## Recreate the figures
+
+```powershell
+& '.\.venv\Scripts\python.exe' '.\analysis\run.py' --charts-dir '.\data\figures'
+```
+
+The [chart script](../analysis/charts.py) uses the same query results. It writes `tasks.png` and `weekly.png` to the chosen directory. The command above keeps the new copies separate from the figures in the report.
+
 ## Run the same SQL in Databricks
 
 Load the generated Parquet file as a table named `events` in a separate schema. Import the SQL source as a notebook, select that schema and set the session time zone to UTC with `SET TIME ZONE 'UTC'`. Run the cells in order in one session. The first cell creates a temporary `visits` view. The date of the first event determines the reporting week, even for visits that cross midnight.
