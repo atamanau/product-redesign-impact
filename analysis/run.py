@@ -108,7 +108,12 @@ def analyse(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=HERE.parent / "data" / "events.parquet")
+    parser.add_argument("--charts-dir", type=Path, help="Write the task and weekly comparisons as PNGs")
     args = parser.parse_args()
     tables = analyse(args.data)
     for key, frame in tables.items():
         print(key, frame.to_string(index=False, float_format="{:.3f}".format), sep="\n", end="\n\n")
+    if args.charts_dir:
+        from charts import render
+
+        render(tables, args.charts_dir)
