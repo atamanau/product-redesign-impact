@@ -16,6 +16,8 @@ The unit is a visit. The same customer can return more than once. The result doe
 
 ## Event data
 
+The synthetic dataset represents a standardised event table prepared for product analysis, rather than a raw web analytics export. It covers the four tasks featured on the [redesigned homepage](../README.md#what-changed-on-the-homepage). Other account services are outside the scope of the simulation. The table records navigation steps, not which individual link a visitor selected or which cards were visible on screen.
+
 `events.parquet` contains one row per event. The session key is `session_id`. `event_no` starts at one and orders events within that session. `event_time` is a UTC timestamp. `region` is North or South, `device` is mobile or desktop, and `homepage` is the version available in that region (`list` or `cards`), not evidence that a visitor saw it.
 
 | event_name | When it is recorded |
@@ -26,7 +28,13 @@ The unit is a visit. The same customer can return more than once. The result doe
 | `task_start` | The visitor makes the first edit, selects a file or requests a document. |
 | `task_complete` | The service confirms the change, accepts the upload or delivers the document. |
 
-`task` is populated on task screens, starts and completions only. The four values are `policy_document`, `claim_evidence`, `annual_mileage` and `payment_date`. This simulation allows one task attempt per session. It doesn't provide the intended task of someone who leaves before reaching a task screen.
+`task` is populated on task screens, starts and completions only. The four values are `policy_document`, `claim_evidence`, `annual_mileage` and `payment_date`. If someone leaves before reaching a task screen, we don't know what they came to do.
+
+### Why one task attempt per visit?
+
+In practice, someone could download a policy document and then change their payment date in the same visit. Counting all clicks from the start of that visit would overstate the effort needed to change the payment date.
+
+The simulation allows at most one attempt per visit so that the navigation steps leading up to a task start belong to a single journey. With multiple attempts, I'd identify each attempt separately, match it to its own completion and count navigation from the start of that journey. A visit with two completed tasks would still count only once in the homepage completion rate.
 
 ## Measures
 
