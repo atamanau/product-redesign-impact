@@ -1,8 +1,16 @@
-# Did the new homepage make self-service easier?
+# Account homepage redesign: rollout decision
 
-A fictional motor insurer replaced 15 links on its customer account homepage with four task cards. Customers in the North saw the new homepage first. The South kept the original list.
+**Recommendation: keep the northern pilot running. Hold the rollout to the South.**
 
-**I'd keep the pilot running but hold off on the wider rollout.** In the North, the median time to start a task fell from 32 to 28 seconds. That figure leaves out anyone who couldn't find their task. On mobile, visits reaching the claim upload screen fell from 160 to 123 per 1,000 homepage entries.
+A fictional motor insurer replaced 15 links with four task cards in the North. The South kept the original homepage. In the North, the median time to start a task fell from 32 to 28 seconds. That figure leaves out anyone who couldn't find their task.
+
+| Decision for the release team | Evidence |
+| --- | --- |
+| Keep the document shortcut in the pilot | Relative to the South, the North gained 40.8 downloads per 1,000 desktop homepage visits and 22.8 per 1,000 mobile visits. |
+| Investigate the mobile route to claims first | In the North, visits reaching the upload screen fell from 160 to 123 per 1,000 mobile homepage entries. |
+| Leave the upload form unchanged for now | About 68% of mobile uploads that started in the North were completed in both periods. The drop came earlier. |
+
+The [release review](docs/findings.md#what-would-change-the-rollout-decision) sets out what would change this recommendation and how I'd assess the next redesign.
 
 ![Compared with the South, the North gained 22.8 policy document downloads but lost 18.5 claim evidence uploads per 1,000 mobile homepage visits.](figures/tasks.png)
 
@@ -34,19 +42,21 @@ I compared eight weeks before and eight weeks after the September 2025 release, 
 | North, new homepage | 41.90% | 42.14% | +0.23 |
 | South, original homepage | 42.48% | 41.18% | -1.30 |
 
-The difference between the changes was **+1.53 percentage points**, mostly because completion fell in the South. The comparison was +4.92 points on desktop and -0.24 points on mobile. Changes are calculated before rounding.
+The difference between the changes was **+1.53 percentage points**, mostly because completion fell in the South. Sampling alone could move that figure between +0.73 and +2.33 points. The comparison was +4.92 points on desktop and -0.24 points on mobile, where it can't be told apart from no change. Changes are calculated before rounding.
 
-In the North, about 68% of uploads started on mobile were completed, both before and after the release. The drop came earlier. I'd check demand for uploads and how customers find the form before changing the form itself. The regions weren't randomly assigned, so the comparison alone can't establish that the new layout caused the drop.
+The regions weren't randomly assigned, so those ranges understate the uncertainty. The North's own completion rate barely moved. The positive result relies on the South's decline being one the North would have shared. The [checks on the comparison](docs/findings.md#how-convincing-is-the-comparison) support that reading without proving it. The drop in mobile claim uploads depends much less on the South, which is why the recommendation starts there. A change in the number of customers with an open claim could also explain it, so I'd investigate the route to claims rather than revert the whole homepage.
 
 ## Explore the analysis
 
-- [Findings and rollout recommendation](docs/findings.md): the weekly comparison, the mobile claims journey and what I'd test next.
-
+- [Pilot evidence](docs/findings.md): weekly trends, how much chance could explain, alternative explanations and the mobile claims journey.
 - [Measurement rules](docs/measurement.md): eligible visits, event definitions and checks on the regional comparison.
 - [SQL investigation](analysis/redesign.sql): follow each visit from its first page to a confirmed completion and compare the two regions.
-- [Reproduce the analysis](docs/setup.md): generate the events and run the same queries locally. All six SQL result sets matched between Databricks SQL and DuckDB.
+- [Query results](analysis/results.md): each query with the rows it returned, so you can check the figures without running anything.
+- [Reproduce the analysis](docs/setup.md): generate the events and run the same queries locally. All eight SQL result sets matched between Databricks SQL and DuckDB.
 - [Simulation notes](docs/simulation.md): how the fictional journeys were constructed. Read these last if you want to investigate the events independently.
 
 ## About this case study
 
-This case study is inspired by a homepage release I evaluated in my professional work. The insurer, events and phased rollout are fictional. I used AI assistance to build the simulation, run the analysis and draft the documentation. No employer code or customer records are included.
+At work I evaluated a homepage release: whether visitors reached a meaningful action, how many clicks and how much time it took, whether they looped back to the homepage, and how this differed by device and task. That evaluation is the starting point for this case study.
+
+The insurer, its events and every figure here are fictional. The phased rollout, the comparison region and the checks on that comparison were designed for this project. I used AI assistance to build the simulation and the Python around the SQL, run the analysis and draft the documentation. No employer code or customer records are included.
