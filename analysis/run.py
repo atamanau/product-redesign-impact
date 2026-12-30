@@ -61,6 +61,16 @@ def check_results(db, tables):
     for actual, measure in [(weekly.visits.sum(), "visits"), (weekly.completions.sum(), "completions"),
                             (tasks.completions.sum(), "completions")]:
         pd.testing.assert_series_equal(actual.sort_index(), home[measure].sort_index(), check_dtype=False)
+    # The intervals and moved windows must describe the same estimates as the main comparison.
+    main = tables["comparisons"].set_index("comparison").difference_pp
+    interval = tables["uncertainty"].set_index("comparison").difference_pp
+    windows = tables["windows"].set_index(["comparison", "weeks_each_side"]).difference_pp
+    pairs = [(interval["Homepage"], main["Homepage"]), (interval["Homepage, desktop"], main["desktop"]),
+             (interval["Homepage, mobile"], main["mobile"]), (interval["Direct"], main["Direct"]),
+             (interval["Placebo"], main["Placebo"]), (windows["Release", 8], main["Homepage"]),
+             (windows["Placebo", 4], main["Placebo"])]
+    if any(abs(a - b) > 1e-9 for a, b in pairs):
+        raise ValueError("Uncertainty or window estimates do not match the main comparison")
 
 
 def contrast(frame, metric):
@@ -102,15 +112,88 @@ def analyse(path):
         "starts_pp": contrast(home, "start_pct"), "loops_pp": contrast(home, "loop_pct"),
         "mean_clicks": contrast(home, "mean_clicks"), "median_seconds": contrast(home, "median_seconds")
     }])
+    # Weekly gap between regions, with the spread that sampling alone would produce.
+    weekly = tables["weekly"].pivot(index=["week_start", "period"], columns="region",
+                                    values=["visits", "completion_pct"])
+    rate, visits = weekly.completion_pct / 100, weekly.visits
+    gap = pd.DataFrame({
+        "gap_pp": weekly.completion_pct.North - weekly.completion_pct.South,
+        "se_pp": 100 * (rate * (1 - rate) / visits).sum(axis=1) ** .5,
+    }).reset_index()
+    tables["weekly_gap"] = gap
+    tables["gap_spread"] = pd.DataFrame([
+        {"period": period, "weeks": len(group), "mean_gap_pp": group.gap_pp.mean(),
+         "observed_sd_pp": group.gap_pp.std(), "sampling_sd_pp": (group.se_pp ** 2).mean() ** .5}
+        for period, group in gap.groupby("period", sort=False)
+    ])
     return tables
+
+
+DERIVED = {
+    "task_changes": "Change in the North minus the change in the South, per 1,000 homepage entries on each device. "
+                    "Calculated by the runner from `tasks`.",
+    "changes": "Change in the North minus the change in the South for the device-adjusted rate and the effort "
+               "measures. Calculated by the runner from `adjusted` and `overview`.",
+    "weekly_gap": "North minus South completion rate in each week, with the standard error from sampling alone. "
+                  "Calculated by the runner from `weekly`.",
+    "gap_spread": "How much the weekly gap varied in each period, next to the variation that sampling alone "
+                  "would produce. Calculated by the runner from `weekly_gap`.",
+}
+
+
+def markdown(frame):
+    def text(column):
+        values = frame[column]
+        whole = pd.api.types.is_float_dtype(values) and (values.dropna() % 1 == 0).all()
+        for value in values:
+            if pd.isna(value):
+                yield ""
+            elif hasattr(value, "strftime"):
+                yield value.strftime("%Y-%m-%d")
+            elif isinstance(value, float) and not whole:
+                yield f"{value:.3f}"
+            elif isinstance(value, str):
+                yield value
+            else:
+                yield f"{int(value)}"
+
+    numeric = [pd.api.types.is_numeric_dtype(frame[column]) for column in frame.columns]
+    lines = ["| " + " | ".join(frame.columns) + " |",
+             "| " + " | ".join("---:" if right else "---" for right in numeric) + " |"]
+    lines += ["| " + " | ".join(row) + " |" for row in zip(*(text(column) for column in frame.columns))]
+    return "\n".join(lines)
+
+
+def write_results(tables, path):
+    """Pair each query with the rows it returned, like an exported notebook."""
+    cells = (HERE / "redesign.sql").read_text(encoding="utf-8").split("-- COMMAND ----------")
+    setup = cells[0].split("\n", 1)[1].strip()
+    parts = [
+        "# Query results",
+        "Each query from the [SQL notebook](redesign.sql) with the rows it returned for the default dataset "
+        "(seed 92743). The [local runner](run.py) writes this file with `--results`, so it can be regenerated "
+        "and compared. The same queries returned the same rows in Databricks SQL. Rates are percentages and "
+        "differences are percentage points, to three decimals.",
+        "## Setup: one row per visit", f"```sql\n{setup}\n```",
+    ]
+    for cell in cells[1:]:
+        key = cell.strip().splitlines()[0].removeprefix("-- result: ")
+        query = cell.strip().split("\n", 1)[1]
+        parts += [f"## {key}", f"```sql\n{query}\n```", markdown(tables[key])]
+    for key, note in DERIVED.items():
+        parts += [f"## {key}", note, markdown(tables[key])]
+    path.write_text("\n\n".join(parts) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=HERE.parent / "data" / "events.parquet")
-    parser.add_argument("--charts-dir", type=Path, help="Write the task and weekly comparisons as PNGs")
+    parser.add_argument("--charts-dir", type=Path, help="Write the task, weekly and gap comparisons as PNGs")
+    parser.add_argument("--results", type=Path, help="Write each query and its rows to a Markdown file")
     args = parser.parse_args()
     tables = analyse(args.data)
+    if args.results:
+        write_results(tables, args.results)
     for key, frame in tables.items():
         print(key, frame.to_string(index=False, float_format="{:.3f}".format), sep="\n", end="\n\n")
     if args.charts_dir:
