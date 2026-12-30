@@ -57,3 +57,24 @@ def render(tables, folder):
     fig.text(.045, .055, "Week starting Monday, 2025. The week of 8 September is excluded in both regions.",
              color=INK, fontsize=10)
     fig.savefig(folder / "weekly.png", dpi=150)
+
+    gap = tables["weekly_gap"].sort_values("week_start")
+    fig, ax = canvas("The gap between the regions, week by week",
+                     "North minus South completion rate in percentage points. Lines show the average of each period.", .10)
+    for period, offset in [("Before", 0), ("After", 9)]:
+        weeks = gap.loc[gap.period == period]
+        positions = range(offset, offset+len(weeks))
+        ax.errorbar(positions, weeks.gap_pp, yerr=1.96*weeks.se_pp, fmt="o", color=NORTH, ecolor="#9DBFC0",
+                    elinewidth=1.5, capsize=3)
+        ax.hlines(weeks.gap_pp.mean(), offset-.3, offset+len(weeks)-.7, color=SOUTH, lw=2)
+        ax.annotate(f"{weeks.gap_pp.mean():+.2f}".replace("-", "\u2212"),
+                    (offset+len(weeks)-.6, weeks.gap_pp.mean()),
+                    color=SOUTH, weight="bold", fontsize=10, va="center")
+    ax.axhline(0, color=INK, lw=1)
+    ax.axvspan(7.5, 8.5, color="#E9EEF2")
+    ax.set_xticks([0, 2, 4, 6, 8, 10, 12, 14, 16],
+                  ["14 Jul", "28 Jul", "11 Aug", "25 Aug", "Release", "22 Sep", "6 Oct", "20 Oct", "3 Nov"])
+    ax.grid(axis="y", color="#DDE6EB")
+    fig.text(.045, .055, "Bars span 1.96 standard errors either side: the weekly variation that sampling alone would produce.",
+             color=INK, fontsize=10)
+    fig.savefig(folder / "gap.png", dpi=150)

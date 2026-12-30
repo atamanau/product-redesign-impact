@@ -46,6 +46,17 @@ The simulation allows at most one attempt per visit so that the navigation steps
 | How much effort did it take? | Mean navigation clicks and median elapsed seconds before the first start, among visits with a start. Show the start rate alongside these measures. |
 | Did visitors go round in circles? | Share of homepage entries with a second homepage view before a task start, including visits that never started a task. |
 
-For each rate, subtract the North pre-release rate from its post-release rate, then subtract the equivalent change in the South. Report the difference in percentage points. Compare the first and last four weeks of the pre-period as a placebo. Check weekly trends, device mix and direct entries before attributing any change to the homepage. A flat comparison series alone doesn't establish causality.
+For each rate, subtract the North pre-release rate from its post-release rate, then subtract the equivalent change in the South. Report the difference in percentage points. Check weekly trends, device mix and direct entries before attributing any change to the homepage. A flat comparison series alone doesn't establish causality.
+
+## How much weight the comparison can carry
+
+There is one region per design, so the comparison has two sources of uncertainty. They need different checks.
+
+| Source | Check | What it can't show |
+| --- | --- | --- |
+| Sampling: the same weeks could have produced slightly different rates | A range of 1.96 standard errors either side of each difference, from the binomial variance of the four region and period rates | Whether the regions would have moved together without the release |
+| Instability between regions: the gap may drift for reasons unrelated to the homepage | Placebo comparisons at every possible date within the pre-release weeks, using two, three and four weeks on each side. Compare the week-to-week spread of the gap with the spread sampling would produce. Repeat the release comparison with shorter windows. | A one-off change in one region during the release week |
+
+Report the sampling range as the least uncertainty there can be, not as a confidence interval for the effect of the cards. Standard errors that treat each visit as independently assigned would be valid in a randomised test. Here they describe the precision of the rates, not of the causal claim.
 
 The original professional question concerned a homepage release, meaningful actions, navigation effort, loops and completion. The insurer, phased rollout, comparison region and checks are independent choices for this case study.
