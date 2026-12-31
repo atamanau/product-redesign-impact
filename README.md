@@ -10,7 +10,7 @@ A fictional motor insurer replaced 15 links with four task cards in the North. T
 | Investigate the mobile route to claims first | In the North, visits reaching the upload screen fell from 160 to 123 per 1,000 mobile homepage entries. |
 | Leave the upload form unchanged for now | About 68% of mobile uploads that started in the North were completed in both periods. The drop came earlier. |
 
-The [release review](docs/findings.md#what-would-change-the-rollout-decision) sets out what would change this recommendation and how I'd assess the next redesign.
+The [findings](docs/findings.md#what-would-change-the-rollout-decision) set out what would change this recommendation.
 
 ![Compared with the South, the North gained 22.8 policy document downloads but lost 18.5 claim evidence uploads per 1,000 mobile homepage visits.](figures/tasks.png)
 
@@ -48,7 +48,9 @@ The regions weren't randomly assigned, so those ranges understate the uncertaint
 
 ## Explore the analysis
 
-- [Pilot evidence](docs/findings.md): weekly trends, how much chance could explain, alternative explanations and the mobile claims journey.
+- [Pilot evidence](docs/findings.md): what changed, how much chance could explain and the mobile claims journey.
+- [Checks on the comparison](docs/checks.md): placebo comparisons before the release, the weekly gap between regions and other explanations.
+- [Follow-up plan](docs/release-check.md): the mobile test I'd run next and a release check for the next redesign.
 - [Measurement rules](docs/measurement.md): eligible visits, event definitions and checks on the regional comparison.
 - [SQL investigation](analysis/redesign.sql): follow each visit from its first page to a confirmed completion and compare the two regions.
 - [Query results](analysis/results.md): each query with the rows it returned, so you can check the figures without running anything.
