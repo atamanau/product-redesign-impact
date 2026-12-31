@@ -55,6 +55,8 @@ The regions weren't randomly assigned, so those ranges understate the uncertaint
 - [Reproduce the analysis](docs/setup.md): generate the events and run the same queries locally. All eight SQL result sets matched between Databricks SQL and DuckDB.
 - [Simulation notes](docs/simulation.md): how the fictional journeys were constructed. Read these last if you want to investigate the events independently.
 
+The analysis is in the [SQL investigation](analysis/redesign.sql). The Python stands in for what a company would already have: it generates the fictional events, runs the queries locally in DuckDB instead of Databricks, checks the results and draws the charts. It also takes the North's change minus the South's for each task, and the weekly gap between the regions, from the query results.
+
 ## About this case study
 
 At work I evaluated a homepage release: whether visitors reached a meaningful action, how many clicks and how much time it took, whether they looped back to the homepage, and how this differed by device and task. That evaluation is the starting point for this case study.
